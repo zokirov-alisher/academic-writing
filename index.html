@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>AkademikYozuv — Academic Writing Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1020;--surface:#111a2c;--surface-2:#151f33;--surface-3:#0d1627;
+      --line:rgba(157,177,215,.14);--line-strong:rgba(157,177,215,.23);
+      --text:#eef3ff;--muted:#8e9bb3;--muted-2:#687791;
+      --purple:#a99aff;--purple-2:#7968ec;--green:#68d6ae;--red:#ff929b;
+      --shadow:0 24px 70px rgba(0,0,0,.24)
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;color:var(--text);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 16% -8%,rgba(101,83,190,.22),transparent 32%),radial-gradient(ellipse at 94% 12%,rgba(38,102,145,.13),transparent 27%),var(--bg)}
+    button,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .app-shell{width:min(1480px,100%);margin:auto;padding:0 5.2%}
+    .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text)}
+    .brand-name{font:800 21px/1 Manrope,sans-serif;letter-spacing:-.8px}
+    .brand-name span{color:var(--purple)}
+    .brand-caption{font-size:10px;color:var(--muted);letter-spacing:.15px}
+    .topbar-right{display:flex;align-items:center;gap:18px}
+    .online-pill,.result-status{display:flex;align-items:center;gap:8px;color:#aebbd0;font-size:11px}
+    .online-pill i,.live-label i,.result-status i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #68d6ae66}
+    .language-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+    .language-control select{color:#e9edfa;background:#172239;border:1px solid var(--line-strong);border-radius:8px;padding:8px 26px 8px 10px;outline:none}
+    .guide-link{border:1px solid var(--line-strong);background:#ffffff05;color:#d4d0ff;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:600}
+    .guide-link b{color:var(--purple);margin-left:12px}
+    .welcome-row{display:flex;justify-content:space-between;align-items:flex-end;padding:42px 0 27px;gap:20px}
+    .eyebrow,.section-kicker{display:flex;align-items:center;gap:9px;color:#a99ce9;font-size:9px;letter-spacing:1.65px;font-weight:700}
+    .eyebrow>span:first-child{width:6px;height:6px;border-radius:50%;background:var(--purple)}
+    h1,h2,h3,p{margin-top:0}
+    h1{font:800 clamp(29px,3.4vw,43px)/1.17 Manrope,sans-serif;letter-spacing:-1.8px;margin:13px 0 10px}
+    h1 em,h2 em{font-style:normal;color:var(--purple)}
+    .welcome-row>div:first-child>p{color:var(--muted);font-size:13px;margin:0}
+    .welcome-note{display:flex;align-items:center;gap:11px;padding:12px 15px;border:1px solid var(--line);background:#ffffff04;border-radius:12px;margin-bottom:2px;min-width:190px}
+    .note-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#292548;color:#c4baff;font-size:17px}
+    .welcome-note strong,.welcome-note span{display:block}
+    .welcome-note strong{font-size:11px;margin-bottom:3px}
+    .welcome-note div:last-child span{font-size:10px;color:var(--muted)}
+    .workspace-grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(390px,.84fr);gap:18px;align-items:stretch}
+    .card{background:linear-gradient(145deg,rgba(22,33,54,.98),rgba(15,24,41,.98));border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);min-width:0}
+    .editor-card{padding:22px 23px 17px;display:flex;flex-direction:column;min-height:540px}
+    .card-top,.results-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .section-kicker{font-size:8px;letter-spacing:1.5px;color:#8998b7}
+    .card h2{font:700 18px Manrope,sans-serif;margin:5px 0 0;letter-spacing:-.35px}
+    .live-label{display:flex;align-items:center;gap:7px;color:#91a0b7;font-size:10px}
+    .live-label i{width:6px;height:6px}
+    .editor-toolbar{display:flex;align-items:center;justify-content:space-between;margin-top:23px;padding:0 1px 10px;border-bottom:1px solid var(--line)}
+    .document-label{display:flex;align-items:center;gap:8px;color:#b5c1d5;font-size:10px}
+    .doc-icon{color:var(--purple);font-size:15px}
+    .toolbar-actions{display:flex;gap:8px}
+    .subtle-button{border:1px solid var(--line);background:#ffffff05;color:#c8c0ff;border-radius:7px;padding:7px 10px;font-size:10px;transition:.15s}
+    .subtle-button:hover{background:#ffffff0d}
+    textarea{display:block;width:100%;flex:1;min-height:300px;resize:vertical;margin:0;padding:18px 15px;background:rgba(7,14,26,.56);border:1px solid transparent;border-radius:0 0 10px 10px;color:#eaf0ff;font:13px/1.9 "DM Sans",sans-serif;outline:none;transition:border .2s}
+    textarea:focus{border-color:#8879ec66;background:#0c1527}
+    textarea::placeholder{color:#64738d}
+    .editor-meta{display:flex;justify-content:space-between;gap:12px;padding:11px 1px 13px;color:var(--muted-2);font-size:10px}
+    .count-group{display:flex;gap:8px;align-items:center}
+    .meta-divider{color:#53627b}
+    .privacy-label{display:flex;gap:6px;align-items:center}
+    .privacy-label span:first-child{color:var(--green)}
+    .editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+    .editor-hint{display:flex;gap:7px;align-items:center;color:#7888a3;font-size:9px;line-height:1.5}
+    .editor-hint span:first-child{color:var(--purple);font-size:14px}
+    .primary-button{display:flex;align-items:center;gap:9px;border:0;border-radius:9px;padding:11px 15px;background:linear-gradient(110deg,#b4a8ff,#8876f1);color:#17152a;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 7px 20px #7968ec33;transition:transform .2s,filter .2s}
+    .primary-button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+    .primary-button>span:first-child{font-size:14px}.primary-button b{font-size:15px;margin-left:3px}
+    .results-card{display:flex;flex-direction:column;min-height:540px;overflow:hidden}
+    .results-header{padding:22px 22px 17px}
+    .result-status{font-size:9px;color:#8d9ab0;padding:7px 9px;border:1px solid var(--line);border-radius:20px}
+    .result-status i{width:6px;height:6px;background:#8994a9;box-shadow:none}
+    .result-status.ready i{background:var(--green);box-shadow:0 0 10px #68d6ae66}
+    .result-status.loading i{background:var(--purple);animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .tabs{display:flex;gap:19px;padding:0 21px;border-bottom:1px solid var(--line)}
+    .tab{display:flex;align-items:center;gap:7px;border:0;border-bottom:2px solid transparent;background:none;padding:12px 2px 13px;color:#8492aa;font-size:10px;font-weight:600;white-space:nowrap}
+    .tab>span:first-child{font-size:15px}
+    .tab.active{color:#e9e4ff;border-color:var(--purple)}
+    .tab b{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#302b50;color:#c8bfff;font-size:9px}
+    .result-body{padding:18px 21px 15px;flex:1;min-height:0;overflow-y:auto;max-height:430px}
+    .hidden{display:none!important}
+    .empty-illustration{text-align:center;padding:48px 16px 30px;max-width:340px;margin:auto}
+    .empty-symbol{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#292548;color:#c4baff;font-size:21px;margin:0 auto 15px}
+    .empty-illustration h3,.paraphrase-heading h3{font:700 13px Manrope;margin:0 0 7px}
+    .empty-illustration p,.paraphrase-heading p{color:var(--muted);font-size:10px;line-height:1.7;margin:0}
+    .issues-list{display:grid;gap:8px}
+    .issue{border:1px solid var(--line);background:#0d1728;border-radius:9px;padding:11px 12px}
+    .issue-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .issue-type{font-size:8px;letter-spacing:.7px;color:#c4b2ff;text-transform:uppercase;font-weight:700}
+    .issue p{font-size:10px;line-height:1.55;color:#bdc9dc;margin:0 0 6px}
+    .suggestion{font-size:10px;color:var(--green);line-height:1.5}
+    .empty-state{color:var(--muted);font-size:10px;line-height:1.7;padding:12px}
+    .paraphrase-heading{display:flex;gap:11px;align-items:center;margin:5px 0 17px}
+    .paraphrase-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#292548;color:#c6baff;font-size:19px}
+    .paraphrase-output{min-height:185px;max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1526;border:1px solid var(--line);border-radius:10px;padding:14px;color:#d7e0f0;font-size:11px;line-height:1.8}
+    .para-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+    .para-disclaimer{font-size:9px;color:var(--muted-2);line-height:1.4}
+    .secondary-button,.outline-button{border:1px solid #4c437d;background:#292548;color:#d0c9ff;border-radius:8px;padding:8px 11px;font-size:9px;font-weight:700;white-space:nowrap}
+    .outline-button{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:12px;background:transparent;border-color:var(--line-strong);color:#c6bcff;padding:10px}
+    .outline-button:hover:not(:disabled){background:#ffffff06}
+    .results-foot{display:flex;align-items:flex-start;gap:7px;border-top:1px solid var(--line);padding:12px 18px;color:#7786a0;font-size:9px;line-height:1.5}
+    .results-foot span:first-child{color:var(--purple);font-size:12px}
+    .guide-section{padding:49px 0 42px}
+    .guide-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:19px}
+    .guide-heading h2{font:800 25px Manrope;letter-spacing:-.8px;margin:7px 0 5px}
+    .guide-heading p{font-size:11px;color:var(--muted);margin:0}
+    .guide-index{font:700 11px Manrope;color:#65738c;letter-spacing:1px;padding-bottom:4px}
+    .guide-index i{font-style:normal;color:var(--purple);padding:0 4px}
+    .guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .guide-card{padding:15px 16px 14px;background:linear-gradient(145deg,#151f33,#111a2a);border:1px solid var(--line);border-radius:12px;min-height:174px;transition:transform .2s,border-color .2s}
+    .guide-card:hover{transform:translateY(-2px);border-color:#8e7ce955}
+    .guide-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .guide-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;font:700 12px Manrope}
+    .guide-icon.violet{background:#2b254b;color:#c3b7ff}.guide-icon.blue{background:#1d304b;color:#8ec8ff}.guide-icon.amber{background:#3a3023;color:#f0c77e}.guide-icon.green{background:#1c382f;color:#7be0b9}
+    .guide-no{font:700 9px Manrope;color:#596984}
+    .guide-card h3{font:700 12px Manrope;margin:0 0 7px}
+    .guide-card p{font-size:9px;line-height:1.6;color:var(--muted);min-height:43px;margin:0 0 10px}
+    .guide-example{display:flex;align-items:center;gap:8px;font-size:9px;color:#8795ad}
+    .guide-example del{color:var(--red)}.guide-example span{color:var(--purple)}.guide-example b{color:#dce4f3;font-weight:600}
+    footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 0 24px;border-top:1px solid var(--line);color:#65738a;font-size:9px}
+    .footer-brand{font:800 11px Manrope;color:#c1b7ff}.footer-version{letter-spacing:1.2px;color:#52617a}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:10;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid #5a4e91;border-radius:9px;background:#292548;color:#f1edff;font-size:10px;box-shadow:var(--shadow);transition:.22s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    button:focus-visible,select:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+    @media(max-width:1050px){.app-shell{padding:0 3.5%}.workspace-grid{grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}.editor-card{padding:19px}.results-header{padding:19px}.result-body{padding:16px}.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:760px){.topbar{height:72px}.online-pill{display:none}.welcome-row{padding:32px 0 22px;align-items:flex-start}.welcome-note{display:none}.workspace-grid{grid-template-columns:1fr}.editor-card,.results-card{min-height:470px}.editor-card{min-height:500px}.results-card{min-height:420px}.guide-section{padding-top:38px}}
+    @media(max-width:520px){.app-shell{padding:0 15px}.topbar-right{gap:8px}.brand-name{font-size:18px}.brand-caption{font-size:9px}.language-control{gap:4px;font-size:9px}.language-control select{font-size:10px;padding:7px 17px 7px 7px}.guide-link{padding:8px;font-size:0}.guide-link b{font-size:12px;margin:0}.welcome-row{padding-top:27px}h1{font-size:29px;letter-spacing:-1.2px}.welcome-row>div:first-child>p{font-size:11px;line-height:1.6}.editor-card{padding:16px 13px;min-height:470px}.editor-bottom{align-items:stretch;flex-direction:column}.primary-button{justify-content:center}.editor-hint{font-size:9px}.editor-meta{font-size:9px}.tabs{gap:12px;padding:0 13px}.tab{font-size:9px;gap:5px}.results-header{padding:17px 14px}.result-body{padding:13px}.guide-heading h2{font-size:21px}.guide-heading p{font-size:10px}.guide-grid{grid-template-columns:1fr 1fr;gap:8px}.guide-card{padding:12px;min-height:180px}.guide-card p{min-height:58px}.guide-card h3{font-size:11px}footer{flex-wrap:wrap;font-size:8px}.footer-version{display:none}}
+    @media(max-width:360px){.guide-grid{grid-template-columns:1fr}.guide-card{min-height:unset}.guide-card p{min-height:unset}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="AkademikYozuv">
+        <span class="brand-name">Akademik<span>Yozuv</span></span>
+        <span class="brand-caption" data-i18n="brandCaption">Akademik yozuv yordamchisi</span>
+      </a>
+      <div class="topbar-right">
+        <div class="online-pill"><i></i><span data-i18n="workspace">Ish maydoni</span></div>
+        <label class="language-control"><span data-i18n="language">Til</span>
+          <select id="language" aria-label="Interface language">
+            <option value="uz">O‘zbekcha</option>
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+        <button class="guide-link" id="guideJump" type="button"><span data-i18n="guideLink">Qo‘llanma</span><b>↗</b></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span></span><span data-i18n="eyebrow">ACADEMIC WRITING STUDIO</span></div>
+          <h1 data-i18n="headline">Fikringizni aniq yozing.<br><em>Matningizni mukammallashtiring.</em></h1>
+          <p data-i18n="subhead">Matnni bir joyda yozing, tahlil qiling va akademik uslubga moslang.</p>
+        </div>
+        <div class="welcome-note">
+          <div class="note-icon">✦</div>
+          <div><strong data-i18n="noteTitle">Yozish maydoni</strong><span data-i18n="noteText">Tartibli. Sodda. Bir oynada.</span></div>
+        </div>
+      </section>
+
+      <section class="workspace-grid" aria-label="Writing workspace">
+        <section class="editor-card card">
+          <div class="card-top">
+            <div><div class="section-kicker" data-i18n="yourText">YOUR DOCUMENT</div><h2 data-i18n="editorTitle">Matn muharriri</h2></div>
+            <span class="live-label"><i></i><span data-i18n="autosave">Avto-saqlash faol</span></span>
+          </div>
+          <div class="editor-toolbar">
+            <span class="document-label"><span class="doc-icon">▤</span><span data-i18n="document">Yangi hujjat</span></span>
+            <div class="toolbar-actions">
+              <button class="subtle-button" id="clearBtn" type="button">✕ <span data-i18n="clear">Tozalash</span></button>
+              <button class="subtle-button" id="exampleBtn" type="button">＋ <span data-i18n="sample">Namuna</span></button>
+            </div>
+          </div>
+          <textarea id="editor" spellcheck="true" placeholder="Matningizni shu yerga yozing yoki joylashtiring..." data-i18n-placeholder="editorPlaceholder"></textarea>
+          <div class="editor-meta">
+            <div class="count-group"><span id="wordCount">0 so‘z</span><span class="meta-divider">·</span><span id="charCount">0 belgi</span></div>
+            <span class="privacy-label"><span>◈</span><span data-i18n="localOnly">Matn brauzeringizda saqlanadi</span></span>
+          </div>
+          <div class="editor-bottom">
+            <div class="editor-hint"><span>✧</span><span data-i18n="hint">Yaxshi matn — aniq fikr va ishonchli dalildan boshlanadi.</span></div>
+            <button class="primary-button" id="analyzeBtn" type="button"><span>✦</span><span data-i18n="analyze">Matnni tahlil qilish</span><b>→</b></button>
+          </div>
+        </section>
+
+        <section class="results-card card">
+          <div class="results-header">
+            <div><div class="section-kicker" data-i18n="writingAssistant">WRITING ASSISTANT</div><h2 data-i18n="resultsTitle">Tahlil natijalari</h2></div>
+            <span class="result-status" id="resultStatus"><i></i><span data-i18n="waiting">Kutilmoqda</span></span>
+          </div>
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="corrections" role="tab" aria-selected="true"><span>⌁</span><span data-i18n="tabReview">Xatolar va tavsiyalar</span><b id="issueCount">0</b></button>
+            <button class="tab" data-tab="paraphrase" role="tab" aria-selected="false"><span>⟳</span><span data-i18n="tabParaphrase">Parafraz</span></button>
+          </div>
+          <div class="result-body" id="correctionsView">
+            <div class="empty-illustration"><div class="empty-symbol">✦</div><h3 data-i18n="emptyTitle">Matningizni tahlil qilishga tayyormiz</h3><p data-i18n="emptyText">Chap tomonga matn kiriting va “Matnni tahlil qilish” tugmasini bosing. Tavsiyalar shu yerda chiqadi.</p></div>
+            <div id="issues" class="issues-list"></div>
+          </div>
+          <div class="result-body hidden" id="paraphraseView">
+            <div class="paraphrase-heading"><div class="paraphrase-icon">⟳</div><div><h3 data-i18n="paraTitle">Akademik parafraz</h3><p data-i18n="paraDesc">Matnning mazmunini saqlagan holda boshqacha ifodalash.</p></div></div>
+            <div id="paraphraseOutput" class="paraphrase-output" data-i18n="paraPlaceholder">Parafraz natijasi shu yerda ko‘rinadi.</div>
+            <div class="para-actions"><span class="para-disclaimer" data-i18n="paraDisclaimer">Natijani ishlatishdan oldin mazmunini tekshiring.</span><button class="secondary-button" id="copyParaphrase" type="button">▣ <span data-i18n="copy">Nusxalash</span></button></div>
+            <button class="outline-button" id="paraphraseBtn" type="button"><span>⟳</span><span data-i18n="makeParaphrase">Parafraz yaratish</span></button>
+          </div>
+          <div class="results-foot"><span>✧</span><span data-i18n="footNote">Avtomatik tavsiyalar matnni yaxshilashga yordam beradi, lekin ekspert tekshiruvining o‘rnini bosmaydi.</span></div>
+        </section>
+      </section>
+
+      <section class="guide-section" id="writingGuide">
+        <div class="guide-heading">
+          <div><div class="section-kicker" data-i18n="guideKicker">QUICK WRITING GUIDE</div><h2 data-i18n="guideTitle">Akademik yozuv <em>qoidalari</em></h2><p data-i18n="guideSub">Yaxshi ilmiy matn uchun to‘rtta asosiy tamoyil.</p></div>
+          <span class="guide-index">01 <i>/</i> 04</span>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card"><div class="guide-card-top"><span class="guide-icon violet">Aa</span><span class="guide-no">01</span></div><h3 data-i18n="g1Title">Rasmiy uslub</h3><p data-i18n="g1Text">So‘zlashuv iboralari o‘rniga aniq, xolis va adabiy ifodalarni tanlang.</p><div class="guide-example"><del data-i18n="g1Bad">zo‘r</del><span>→</span><b data-i18n="g1Good">samarali</b></div></article>
+          <article class="guide-card"><div class="guide-card-top"><span class="guide-icon blue">↗</span><span class="guide-no">02</span></div><h3 data-i18n="g2Title">Aniq fikr</h3><p data-i18n="g2Text">Har bir xatboshida bitta asosiy g‘oyani dalil bilan yoritib bering.</p><div class="guide-example"><b data-i18n="g2Bad">Fikr</b><span>→</span><b data-i18n="g2Good">Dalil</b></div></article>
+          <article class="guide-card"><div class="guide-card-top"><span class="guide-icon amber">“ ”</span><span class="guide-no">03</span></div><h3 data-i18n="g3Title">Ishonchli manba</h3><p data-i18n="g3Text">Boshqa muallif fikridan foydalansangiz, manbani to‘g‘ri ko‘rsating.</p><div class="guide-example"><b data-i18n="g3Bad">Iqtibos</b><span>+</span><b data-i18n="g3Good">Manba</b></div></article>
+          <article class="guide-card"><div class="guide-card-top"><span class="guide-icon green">✓</span><span class="guide-no">04</span></div><h3 data-i18n="g4Title">Qayta tahrirlash</h3><p data-i18n="g4Text">Imlo, tinish belgilari va fikrlar izchilligini qayta tekshiring.</p><div class="guide-example"><b data-i18n="g4Bad">Yozish</b><span>→</span><b data-i18n="g4Good">Tahrirlash</b></div></article>
+        </div>
+      </section>
+    </main>
+    <footer><span class="footer-brand">AkademikYozuv</span><span data-i18n="footerText">Akademik yozuvni o‘rganish uchun ishlab chiqilgan</span><span class="footer-version">STUDIO · 2.0 AI</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const editor = $("editor");
+    const issuesBox = $("issues");
+    const paraphraseOutput = $("paraphraseOutput");
+    const STORAGE_KEY = "akademik_yozuv_draft_v1";
+
+    const translations = {
+      uz: {
+        brandCaption:"Akademik yozuv yordamchisi",workspace:"Ish maydoni",language:"Til",guideLink:"Qo‘llanma",
+        eyebrow:"ACADEMIC WRITING STUDIO",headline:'Fikringizni aniq yozing.<br><em>Matningizni mukammallashtiring.</em>',
+        subhead:"Matnni bir joyda yozing, tahlil qiling va akademik uslubga moslang.",noteTitle:"Yozish maydoni",noteText:"Tartibli. Sodda. Bir oynada.",
+        yourText:"YOUR DOCUMENT",editorTitle:"Matn muharriri",autosave:"Avto-saqlash faol",document:"Yangi hujjat",sample:"Namuna",clear:"Tozalash",
+        editorPlaceholder:"Matningizni shu yerga yozing yoki joylashtiring...",localOnly:"Matn brauzeringizda saqlanadi",
+        hint:"Yaxshi matn — aniq fikr va ishonchli dalildan boshlanadi.",analyze:"Matnni tahlil qilish",writingAssistant:"WRITING ASSISTANT",
+        resultsTitle:"Tahlil natijalari",waiting:"Kutilmoqda",analyzing:"AI tahlil qilmoqda...",paraphrasing:"AI parafraz qilmoqda...",
+        tabReview:"Xatolar va tavsiyalar",tabParaphrase:"Parafraz",
+        emptyTitle:"Matningizni tahlil qilishga tayyormiz",emptyText:"Chap tomonga matn kiriting va “Matnni tahlil qilish” tugmasini bosing. Tavsiyalar shu yerda chiqadi.",
+        paraTitle:"Akademik parafraz",paraDesc:"Matnning mazmunini saqlagan holda boshqacha ifodalash.",paraPlaceholder:"Parafraz natijasi shu yerda ko‘rinadi.",
+        paraDisclaimer:"Natijani ishlatishdan oldin mazmunini tekshiring.",copy:"Nusxalash",makeParaphrase:"Parafraz yaratish",
+        footNote:"Avtomatik tavsiyalar matnni yaxshilashga yordam beradi, lekin ekspert tekshiruvining o‘rnini bosmaydi.",
+        guideKicker:"QUICK WRITING GUIDE",guideTitle:"Akademik yozuv <em>qoidalari</em>",guideSub:"Yaxshi ilmiy matn uchun to‘rtta asosiy tamoyil.",
+        g1Title:"Rasmiy uslub",g1Text:"So‘zlashuv iboralari o‘rniga aniq, xolis va adabiy ifodalarni tanlang.",g1Bad:"zo‘r",g1Good:"samarali",
+        g2Title:"Aniq fikr",g2Text:"Har bir xatboshida bitta asosiy g‘oyani dalil bilan yoritib bering.",g2Bad:"Fikr",g2Good:"Dalil",
+        g3Title:"Ishonchli manba",g3Text:"Boshqa muallif fikridan foydalansangiz, manbani to‘g‘ri ko‘rsating.",g3Bad:"Iqtibos",g3Good:"Manba",
+        g4Title:"Qayta tahrirlash",g4Text:"Imlo, tinish belgilari va fikrlar izchilligini qayta tekshiring.",g4Bad:"Yozish",g4Good:"Tahrirlash",
+        footerText:"Akademik yozuvni o‘rganish uchun ishlab chiqilgan",words:"so‘z",chars:"belgi",emptyInput:"Avval matn yozing yoki joylashtiring.",
+        done:"Tahlil yakunlandi",issuesFound:"ta tavsiya topildi",noIssues:"Ajoyib! Matnda jiddiy uslubiy yoki imlo xatolari topilmadi.",
+        issueFormat:"Formatlash",issuePunct:"Tinish belgisi",issueLength:"Matn hajmi",
+        replace:"Tavsiya",addPeriod:"Gap oxiriga nuqta qo‘ying",shortText:"Fikrni izoh, misol yoki ishonchli manba bilan kengaytiring",
+        repeated:"Ortiqcha bo‘sh joylar mavjud.",noSpace:"So‘zlar orasida bitta bo‘sh joy qoldiring.",
+        needText:"Parafraz uchun avval matn kiriting.",paraReady:"Akademik parafraz tayyor.",
+        copied:"Matn nusxalandi.",copyFail:"Nusxalash amalga oshmadi.",sampleLoaded:"Namuna matn kiritildi.",cleared:"Matn tozalandi.",
+        fallbackNotice:"Tahlil yakunlandi."
+      },
+      en: {
+        brandCaption:"Academic writing assistant",workspace:"Workspace",language:"Language",guideLink:"Writing guide",
+        eyebrow:"ACADEMIC WRITING STUDIO",headline:'Express your ideas clearly.<br><em>Refine your writing.</em>',
+        subhead:"Write, review and improve your academic text in one workspace.",noteTitle:"Writing workspace",noteText:"Organized. Simple. In one place.",
+        yourText:"YOUR DOCUMENT",editorTitle:"Text editor",autosave:"Auto-save active",document:"New document",sample:"Sample",clear:"Clear",
+        editorPlaceholder:"Write or paste your text here...",localOnly:"Your text stays in this browser",
+        hint:"Strong writing starts with a clear idea and reliable evidence.",analyze:"Analyze text",writingAssistant:"WRITING ASSISTANT",
+        resultsTitle:"Review results",waiting:"Waiting",analyzing:"AI is analyzing...",paraphrasing:"AI is paraphrasing...",
+        tabReview:"Issues & suggestions",tabParaphrase:"Paraphrase",
+        emptyTitle:"Ready to review your text",emptyText:"Enter text on the left and select “Analyze text”. Suggestions will appear here.",
+        paraTitle:"Academic paraphrase",paraDesc:"Rephrase while keeping the original meaning.",paraPlaceholder:"Your paraphrase will appear here.",
+        paraDisclaimer:"Review meaning before using the result.",copy:"Copy",makeParaphrase:"Create paraphrase",
+        footNote:"Automatic suggestions can help improve writing, but do not replace expert review.",
+        guideKicker:"QUICK WRITING GUIDE",guideTitle:"Academic writing <em>principles</em>",guideSub:"Four foundations of clear academic writing.",
+        g1Title:"Formal style",g1Text:"Choose precise, neutral language instead of conversational expressions.",g1Bad:"great",g1Good:"effective",
+        g2Title:"Clear argument",g2Text:"Develop one central idea in each paragraph and support it with evidence.",g2Bad:"Claim",g2Good:"Evidence",
+        g3Title:"Reliable sources",g3Text:"When using another author’s ideas, cite the source correctly.",g3Bad:"Quotation",g3Good:"Source",
+        g4Title:"Revise carefully",g4Text:"Check spelling, punctuation and the logical flow of ideas.",g4Bad:"Draft",g4Good:"Revision",
+        footerText:"Created to support academic writing practice",words:"words",chars:"characters",emptyInput:"Please enter or paste some text first.",
+        done:"Review complete",issuesFound:"suggestion(s) found",noIssues:"Great! No major stylistic or grammatical issues found.",
+        issueFormat:"Formatting",issuePunct:"Punctuation",issueLength:"Text length",
+        replace:"Suggestion",addPeriod:"Add a full stop at the end of the sentence",shortText:"Develop the idea with an explanation, example or reliable source",
+        repeated:"Repeated spaces were found.",noSpace:"Use a single space between words.",
+        needText:"Enter text before paraphrasing.",paraReady:"Academic paraphrase is ready.",
+        copied:"Text copied.",copyFail:"Could not copy the text.",sampleLoaded:"Sample text inserted.",cleared:"Editor cleared.",
+        fallbackNotice:"Review complete."
+      },
+      ru: {
+        brandCaption:"Помощник по академическому письму",workspace:"Рабочая область",language:"Язык",guideLink:"Руководство",
+        eyebrow:"ACADEMIC WRITING STUDIO",headline:'Излагайте мысли ясно.<br><em>Совершенствуйте свой текст.</em>',
+        subhead:"Пишите, проверяйте и улучшайте академический текст в одном окне.",noteTitle:"Рабочая область",noteText:"Удобно. Просто. В одном месте.",
+        yourText:"ВАШ ДОКУМЕНТ",editorTitle:"Текстовый редактор",autosave:"Автосохранение",document:"Новый документ",sample:"Пример",clear:"Очистить",
+        editorPlaceholder:"Напишите или вставьте текст сюда...",localOnly:"Текст сохраняется в браузере",
+        hint:"Хороший текст начинается с ясной мысли и надёжных доказательств.",analyze:"Проверить текст",writingAssistant:"WRITING ASSISTANT",
+        resultsTitle:"Результаты проверки",waiting:"Ожидание",analyzing:"ИИ анализирует...",paraphrasing:"ИИ перефразирует...",
+        tabReview:"Ошибки и советы",tabParaphrase:"Парафраз",
+        emptyTitle:"Готовы проверить ваш текст",emptyText:"Введите текст слева и нажмите «Проверить текст». Советы появятся здесь.",
+        paraTitle:"Академический парафраз",paraDesc:"Переформулирование текста с сохранением смысла.",paraPlaceholder:"Результат появится здесь.",
+        paraDisclaimer:"Проверьте смысл перед использованием результата.",copy:"Копировать",makeParaphrase:"Создать парафраз",
+        footNote:"Автоматические советы помогают улучшить текст, но не заменяют экспертную проверку.",
+        guideKicker:"QUICK WRITING GUIDE",guideTitle:"Принципы <em>академического письма</em>",guideSub:"Четыре основы качественного научного текста.",
+        g1Title:"Официальный стиль",g1Text:"Используйте точные и нейтральные выражения вместо разговорных.",g1Bad:"классно",g1Good:"эффективно",
+        g2Title:"Ясная мысль",g2Text:"Раскрывайте одну основную идею в абзаце и подкрепляйте её фактами.",g2Bad:"Тезис",g2Good:"Доказательство",
+        g3Title:"Надёжные источники",g3Text:"Правильно указывайте источник, если используете идеи другого автора.",g3Bad:"Цитата",g3Good:"Источник",
+        g4Title:"Повторная редактура",g4Text:"Проверьте орфографию, пунктуацию и последовательность мыслей.",g4Bad:"Черновик",g4Good:"Правка",
+        footerText:"Создано для практики академического письма",words:"слов",chars:"символов",emptyInput:"Сначала введите или вставьте текст.",
+        done:"Проверка завершена",issuesFound:"рекомендаций найдено",noIssues:"Отлично! Серьёзных стилистических или грамматических ошибок не найдено.",
+        issueFormat:"Форматирование",issuePunct:"Пунктуация",issueLength:"Объём текста",
+        replace:"Совет",addPeriod:"Добавьте точку в конце предложения",shortText:"Раскройте мысль с помощью пояснения, примера или надёжного источника",
+        repeated:"Обнаружены повторяющиеся пробелы.",noSpace:"Оставляйте один пробел между словами.",
+        needText:"Сначала введите текст для парафраза.",paraReady:"Академический парафраз готов.",
+        copied:"Текст скопирован.",copyFail:"Не удалось скопировать текст.",sampleLoaded:"Пример текста добавлен.",cleared:"Текст очищен.",
+        fallbackNotice:"Проверка завершена."
+      }
+    };
+
+    let lang = "uz", lastParaphrase = "";
+    const t = (key) => translations[lang][key] || translations.uz[key] || key;
+
+    function notify(message) {
+      const box = $("toast");
+      box.textContent = message;
+      box.classList.add("show");
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => box.classList.remove("show"), 2600);
+    }
+
+    function countWords(value) {
+      const m = value.trim().match(/[\p{L}\p{N}’'-]+/gu);
+      return m ? m.length : 0;
+    }
+
+    function updateCounts() {
+      $("wordCount").textContent = `${countWords(editor.value)} ${t("words")}`;
+      $("charCount").textContent = `${editor.value.length} ${t("chars")}`;
+    }
+
+    function setLanguage(value) {
+      lang = value;
+      document.documentElement.lang = value;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang][key]) el.innerHTML = translations[lang][key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (translations[lang][key]) el.placeholder = translations[lang][key];
+      });
+      updateCounts();
+    }
+
+    $("language").addEventListener("change", e => setLanguage(e.target.value));
+
+    editor.addEventListener("input", () => {
+      updateCounts();
+      try { localStorage.setItem(STORAGE_KEY, editor.value); } catch {}
+      lastParaphrase = "";
+      paraphraseOutput.textContent = t("paraPlaceholder");
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(tab => {
+        const active = tab.dataset.tab === name;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      $("correctionsView").classList.toggle("hidden", name !== "corrections");
+      $("paraphraseView").classList.toggle("hidden", name !== "paraphrase");
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+
+    function setLoading(isLoading, statusKey) {
+      $("analyzeBtn").disabled = isLoading;
+      $("paraphraseBtn").disabled = isLoading;
+      const st = $("resultStatus");
+      st.classList.remove("ready", "loading");
+      if (isLoading) {
+        st.classList.add("loading");
+        st.querySelector("span").textContent = t(statusKey);
+      } else {
+        st.classList.add("ready");
+        st.querySelector("span").textContent = t("done");
+      }
+    }
+
+    // Backend API call (Netlify Function)
+    async function callBackendAI(action, text, language) {
+      const response = await fetch("/.netlify/functions/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, text, language })
+      });
+      if (!response.ok) throw new Error("Backend API error");
+      return await response.json();
+    }
+
+    // Mahalliy (Offline) zaxira tahlil
+    function localAnalyze(source) {
+      const found = [];
+      const add = (category, original, problem, suggestion) => {
+        const key = (category + "|" + original + "|" + problem).toLowerCase();
+        if (!found.some(x => x.key === key)) found.push({ category, original, problem, suggestion, key });
+      };
+
+      if (lang === "uz") {
+        const rules = [
+          {re:/\bo‘ynidi\b|\boynidi\b/giu,cat:"Imlo va fe’l shakli",problem:"Fe’lning yozilishi noto‘g‘ri.",fix:"o‘ynaydi"},
+          {re:/\bmanimcha\b|\bmenimcha\b/giu,cat:"Akademik uslub",problem:"So‘zlashuvga xos shakl. Akademik matnda neytral ifoda ishlating.",fix:"Tadqiqot natijalari shuni ko‘rsatadiki, ..."},
+          {re:/\b(bunaqa|manavi|unaqa|shunaqa)\b/giu,cat:"So‘zlashuv uslubi",problem:"Adabiy tilga xos shaklni qo‘llang.",fix:"bunday"},
+          {re:/\bmalumot\b/giu,cat:"Imlo xatosi",problem:"So‘zda tutuq belgisi bo‘lishi kerak.",fix:"ma’lumot"},
+          {re:/\btogri\b/giu,cat:"Imlo xatosi",problem:"So‘z noto‘g‘ri yozilgan.",fix:"to‘g‘ri"},
+          {re:/\byomon tasir\b/giu,cat:"Imlo va uslub",problem:"“Ta’sir” so‘zida tutuq belgisi qo‘llanadi.",fix:"salbiy ta’sir ko‘rsatadi"},
+          {re:/\bzo‘r\b/giu,cat:"So‘zlashuv uslubi",problem:"So‘zlashuvga xos sifat.",fix:"samarali / yuqori natijali"}
+        ];
+        rules.forEach(r => { for (const m of source.matchAll(r.re)) add(r.cat, m[0], r.problem, r.fix); });
+      } else if (lang === "en") {
+        const rules = [
+          {re:/\bi think\b/giu,cat:"Academic tone",problem:"Subjective and conversational.",fix:"The evidence suggests / Findings indicate"},
+          {re:/\ba lot of\b/giu,cat:"Word choice",problem:"Informal expression.",fix:"numerous / a substantial number of"},
+          {re:/\bvery good\b/giu,cat:"Word choice",problem:"Vague intensifier.",fix:"effective / beneficial / significant"},
+          {re:/\bcan't\b|\bdon't\b/giu,cat:"Academic style",problem:"Avoid contractions in formal prose.",fix:"cannot / do not"}
+        ];
+        rules.forEach(r => { for (const m of source.matchAll(r.re)) add(r.cat, m[0], r.problem, r.fix); });
+      } else {
+        const rules = [
+          {re:/\bя думаю\b/giu,cat:"Академический стиль",problem:"Субъективная формулировка.",fix:"Данные свидетельствуют"},
+          {re:/\bочень хороший\b/giu,cat:"Выбор слова",problem:"Слишком общее выражение.",fix:"эффективный / значимый"},
+          {re:/\bтипа\b/giu,cat:"Разговорный стиль",problem:"Разговорное слово.",fix:"например / такого рода"}
+        ];
+        rules.forEach(r => { for (const m of source.matchAll(r.re)) add(r.cat, m[0], r.problem, r.fix); });
+      }
+
+      if (/\s{2,}/.test(source)) add(t("issueFormat"), "  ", t("repeated"), t("noSpace"));
+      if (countWords(source) < 30) add(t("issueLength"), `${countWords(source)} ${t("words")}`, t("shortText"), t("shortText"));
+      return found;
+    }
+
+    function renderIssues(found) {
+      $("issueCount").textContent = found.length;
+      $("issues").innerHTML = found.length
+        ? found.map(item => `<article class="issue"><div class="issue-top"><span class="issue-type">${escapeHTML(item.category)}</span></div><p><strong>“${escapeHTML(item.original)}”</strong> — ${escapeHTML(item.problem)}</p><div class="suggestion">${escapeHTML(t("replace"))}: <strong>${escapeHTML(item.suggestion)}</strong></div></article>`).join("")
+        : `<div class="empty-state">${escapeHTML(t("noIssues"))}</div>`;
+      $("correctionsView").querySelector(".empty-illustration").classList.add("hidden");
+      switchTab("corrections");
+    }
+
+    async function analyzeText() {
+      const source = editor.value.trim();
+      if (!source) { notify(t("emptyInput")); editor.focus(); return; }
+
+      setLoading(true, "analyzing");
+      try {
+        const data = await callBackendAI("analyze", source, lang);
+        const issues = Array.isArray(data.issues) ? data.issues : [];
+        renderIssues(issues);
+        notify(`${t("done")}: ${issues.length} ${t("issuesFound")}`);
+      } catch (err) {
+        const fallbackIssues = localAnalyze(source);
+        renderIssues(fallbackIssues);
+        notify(t("fallbackNotice"));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function paraphrase() {
+      const source = editor.value.trim();
+      if (!source) { notify(t("needText")); editor.focus(); return; }
+
+      setLoading(true, "paraphrasing");
+      switchTab("paraphrase");
+      paraphraseOutput.textContent = t("paraphrasing");
+
+      try {
+        const data = await callBackendAI("paraphrase", source, lang);
+        lastParaphrase = data.paraphrase || source;
+        paraphraseOutput.textContent = lastParaphrase;
+        notify(t("paraReady"));
+      } catch (err) {
+        // Zaxira lokal almashtirish
+        let res = source.replace(/\bmenimcha\b|\bmanimcha\b/giu, "tadqiqot nuqtayi nazaridan")
+                        .replace(/\bi think\b/giu, "the evidence suggests")
+                        .replace(/\bя думаю\b/giu, "имеющиеся данные свидетельствуют");
+        lastParaphrase = res;
+        paraphraseOutput.textContent = res;
+        notify(t("fallbackNotice"));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    $("analyzeBtn").addEventListener("click", analyzeText);
+    $("paraphraseBtn").addEventListener("click", paraphrase);
+
+    $("exampleBtn").addEventListener("click", () => {
+      const samples = {
+        uz: "Hozirgi paytda ko‘pchilik yoshlar internetda juda ko‘p vaqt o‘tkazadi. Rostini aytsam, telefonni qo‘ldan qo‘yish qiyin bo‘lib qolgan. Manimcha internetni foydali tomonlariyam bor, lekin ko‘p ishlatish odamga yomon tasir qiladi. Talabalar dars qilishni o‘rniga instagram yoki tik tokda soatlab o‘tirishadi.",
+        en: "I think education is very good for society. A lot of students need better opportunities, and this can help them improve their future. Kids can't learn well without proper resources.",
+        ru: "Я думаю, что образование очень хорошее для общества. Много студентов нуждаются в новых возможностях, и это типа помогает им улучшить своё будущее."
+      };
+      editor.value = samples[lang];
+      try { localStorage.setItem(STORAGE_KEY, editor.value); } catch {}
+      updateCounts();
+      editor.focus();
+      notify(t("sampleLoaded"));
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      editor.value = "";
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      updateCounts();
+      lastParaphrase = "";
+      paraphraseOutput.textContent = t("paraPlaceholder");
+      $("issues").innerHTML = "";
+      $("issueCount").textContent = "0";
+      $("correctionsView").querySelector(".empty-illustration").classList.remove("hidden");
+      notify(t("cleared"));
+    });
+
+    $("copyParaphrase").addEventListener("click", async () => {
+      if (!lastParaphrase) { notify(t("needText")); return; }
+      try {
+        await navigator.clipboard.writeText(lastParaphrase);
+        notify(t("copied"));
+      } catch {
+        notify(t("copyFail"));
+      }
+    });
+
+    $("guideJump").addEventListener("click", () => $("writingGuide").scrollIntoView({ behavior: "smooth" }));
+
+    // Sahifa ochilganda avvalgi matnni tiklash
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) editor.value = saved;
+    } catch {}
+    setLanguage("uz");
+    updateCounts();
+  </script>
+</body>
+</html>
