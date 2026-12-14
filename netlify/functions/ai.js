@@ -3,8 +3,9 @@ exports.handler = async function (event) {
     return { statusCode: 405, body: JSON.stringify({ error: "Method Not Allowed" }) };
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
+    console.error("XATO: GEMINI_API_KEY topilmadi!");
     return { statusCode: 500, body: JSON.stringify({ error: "GEMINI_API_KEY topilmadi" }) };
   }
 
@@ -46,6 +47,7 @@ ${text}`;
 
     const data = await res.json();
     if (!res.ok) {
+      console.error("GEMINI API XATOSI:", JSON.stringify(data));
       return { statusCode: 500, body: JSON.stringify({ error: data.error?.message || "Gemini API xatosi" }) };
     }
 
@@ -67,6 +69,7 @@ ${text}`;
       };
     }
   } catch (error) {
+    console.error("SERVER XATOSI:", error.message);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: "Server xatosi", details: error.message })
